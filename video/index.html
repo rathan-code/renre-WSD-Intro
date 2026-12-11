@@ -1,0 +1,488 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RenRe WSD explainer</title>
+<style>
+@font-face{font-family:IS;src:url(assets/fonts/instrument-serif-latin-400-normal.woff2)}
+@font-face{font-family:IS;font-style:italic;src:url(assets/fonts/instrument-serif-latin-400-italic.woff2)}
+@font-face{font-family:Inter;font-weight:400;src:url(assets/fonts/inter-latin-400-normal.woff2)}
+@font-face{font-family:Inter;font-weight:500;src:url(assets/fonts/inter-latin-500-normal.woff2)}
+@font-face{font-family:Inter;font-weight:600;src:url(assets/fonts/inter-latin-600-normal.woff2)}
+@font-face{font-family:Inter;font-weight:700;src:url(assets/fonts/inter-latin-700-normal.woff2)}
+@font-face{font-family:JBM;font-weight:500;src:url(assets/fonts/jetbrains-mono-latin-500-normal.woff2)}
+@font-face{font-family:SS;font-weight:400;src:url(assets/fonts/source-serif-4-latin-400-normal.woff2)}
+@font-face{font-family:SS;font-weight:600;src:url(assets/fonts/source-serif-4-latin-600-normal.woff2)}
+html,body{margin:0;background:#0D3A58}
+*{box-sizing:border-box}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;font-family:Inter,sans-serif;color:#0D3A58;background:#F4F7FA}
+.a{position:absolute}
+.serif{font-family:IS,serif;font-weight:400}
+.mono{font-family:JBM,monospace}
+#grid{inset:-80px;background-image:linear-gradient(#E3EAF0 1px,transparent 1px),linear-gradient(90deg,#E3EAF0 1px,transparent 1px);background-size:64px 64px}
+.card{background:#fff;border-radius:18px;box-shadow:0 30px 70px rgba(13,58,88,.16),0 4px 14px rgba(13,58,88,.06)}
+.env{width:330px;height:150px;padding:20px 22px;border:1.5px solid #CFDCE6;display:flex;flex-direction:column;gap:8px}
+.env b{font-size:19px}.env span{font-size:16px;color:#4A6A82}
+.fld{height:50px;border:2px dashed #9FB4C5;border-radius:10px}
+/* Claude */
+#claude{left:340px;top:190px;width:1240px;height:700px;background:#FAF9F5;border:1px solid #E5E2D8;border-radius:22px;overflow:hidden;transform-origin:0 0;box-shadow:0 40px 90px rgba(13,58,88,.22)}
+.cside{left:0;top:0;width:240px;height:700px;background:#F0EEE6;border-right:1px solid #E5E2D8;padding:26px 20px;display:flex;flex-direction:column;gap:16px;font-size:17px;color:#3D3929}
+.cbtn{background:#D97757;color:#fff;border-radius:10px;padding:10px 14px;font-weight:600;font-size:16px;align-self:flex-start}
+.cm{left:240px;top:0;width:1000px;height:700px}
+.chip{display:flex;align-items:center;gap:10px;border:1.5px solid #E5E2D8;background:#fff;border-radius:999px;padding:9px 18px;font-size:18px;font-weight:600;color:#3D3929}
+.spin{width:18px;height:18px;border:2.5px solid #F2D3C6;border-top-color:#D97757;border-radius:50%}
+.day{width:164px;height:150px;border-radius:16px;border:1.5px solid #E5E2D8;background:#fff;padding:16px;display:flex;flex-direction:column;gap:8px;font-size:17px;color:#3D3929}
+.day .dn{font-family:JBM,monospace;font-size:15px;letter-spacing:.08em}
+/* Outlook */
+#outlook{left:760px;top:130px;width:1100px;height:800px;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 40px 90px rgba(13,58,88,.22)}
+.orow{left:200px;width:420px;height:96px;padding:14px 18px;border-bottom:1px solid #EDEBE9;display:flex;flex-direction:column;gap:3px;background:#fff}
+.orow .s{font-size:17px;font-weight:600;color:#201F1E;display:flex;justify-content:space-between}
+.orow .s i{font-style:normal;font-weight:400;font-size:13px;color:#605E5C}
+.orow .j{font-size:15px;color:#0F6CBD;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.orow .p{font-size:14px;color:#605E5C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hl{border:2.5px dashed #D97757;border-radius:10px;background:rgba(217,119,87,.08)}
+.ochip{background:#D97757;color:#fff;border-radius:999px;padding:12px 22px;font-size:20px;font-weight:600;white-space:nowrap;box-shadow:0 14px 30px rgba(217,119,87,.4)}
+/* Portal */
+#portal{left:600px;top:110px;width:1260px;height:860px;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 40px 90px rgba(13,58,88,.22)}
+.flab{font-size:16px;font-weight:600;color:#4A6A82}
+.fbox{height:60px;margin-top:8px;border:1.5px solid #B6C8D6;border-radius:10px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:21px;font-weight:600;background:#fff}
+#cmini{left:60px;top:300px;width:460px;height:480px;background:#FAF9F5;border:1px solid #E5E2D8;border-radius:20px;overflow:hidden;box-shadow:0 30px 70px rgba(13,58,88,.18)}
+.mini{width:440px;height:300px;border-radius:16px;overflow:hidden;background:#fff;box-shadow:0 30px 70px rgba(13,58,88,.18)}
+#cap{left:50%;bottom:44px;transform:translateX(-50%);background:rgba(13,58,88,.92);color:#fff;font-size:30px;font-weight:500;padding:14px 30px;border-radius:14px;white-space:nowrap}
+.cur{left:0;top:0;width:40px;height:44px}
+.ring{left:0;top:0;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;border:3px solid #0D3A58;opacity:0}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="grid" class="a"></div>
+  <div id="navybg" class="a" style="inset:0;background:#0D3A58;opacity:0"></div>
+
+  <!-- ===== S1 ===== -->
+  <div id="s1" class="a" style="inset:0">
+    <div id="pin" class="a" style="left:180px;top:140px;display:flex;align-items:center;gap:18px">
+      <svg id="pinsvg" width="64" height="64" viewBox="0 0 24 24" fill="#0D3A58"><path d="M12 22s-7.5-6.6-7.5-12.2A7.5 7.5 0 0 1 19.5 9.8C19.5 15.4 12 22 12 22z"/><circle cx="12" cy="9.8" r="2.8" fill="#fff"/></svg>
+      <div id="pintxt"><div style="font-size:54px;font-weight:700;line-height:1">Mumbai</div><div class="mono" style="font-size:20px;color:#4A6A82;margin-top:6px">OFFICE VISIT · NEXT WEEK</div></div>
+    </div>
+    <div id="cal" class="a card" style="left:640px;top:330px;width:640px;height:300px;padding:34px">
+      <div style="display:flex;justify-content:space-between;align-items:baseline"><div style="font-size:30px;font-weight:700">December 2026</div><div class="mono" style="font-size:18px;color:#4A6A82">WEEK 51</div></div>
+      <div style="display:flex;gap:14px;margin-top:30px">
+        <div class="calc" style="flex:1;height:130px;border-radius:14px;border:1.5px solid #CFDCE6;padding:14px"><div class="mono" style="font-size:16px;color:#4A6A82">MON</div><div style="font-size:40px;font-weight:700">14</div></div>
+        <div class="calc" style="flex:1;height:130px;border-radius:14px;border:1.5px solid #CFDCE6;padding:14px"><div class="mono" style="font-size:16px;color:#4A6A82">TUE</div><div style="font-size:40px;font-weight:700">15</div></div>
+        <div class="calc" style="flex:1;height:130px;border-radius:14px;border:1.5px solid #CFDCE6;padding:14px"><div class="mono" style="font-size:16px;color:#4A6A82">WED</div><div style="font-size:40px;font-weight:700">16</div></div>
+        <div class="calc" style="flex:1;height:130px;border-radius:14px;border:1.5px solid #CFDCE6;padding:14px"><div class="mono" style="font-size:16px;color:#4A6A82">THU</div><div style="font-size:40px;font-weight:700">17</div></div>
+        <div class="calc" style="flex:1;height:130px;border-radius:14px;border:1.5px solid #CFDCE6;padding:14px"><div class="mono" style="font-size:16px;color:#4A6A82">FRI</div><div style="font-size:40px;font-weight:700">18</div></div>
+      </div>
+    </div>
+    <div id="e0" class="a card env" style="left:1300px;top:150px"><b>Travel Desk</b><span>Flight confirmation — Mumbai</span><span style="color:#9FB4C5">Your booking is confirmed…</span></div>
+    <div id="e1" class="a card env" style="left:1470px;top:300px"><b>Mumbai Office</b><span>Visitor access &amp; parking</span><span style="color:#9FB4C5">Please register before…</span></div>
+    <div id="e2" class="a card env" style="left:1250px;top:430px"><b>Hotel Booking</b><span>Reservation — Lower Parel</span><span style="color:#9FB4C5">Check-in Mon 14 Dec…</span></div>
+    <div id="e3" class="a card env" style="left:1500px;top:580px"><b>Priya Shah</b><span>Re: Mumbai client meetings</span><span style="color:#9FB4C5">Tuesday works for us…</span></div>
+    <div id="e4" class="a card env" style="left:1290px;top:720px"><b>Facilities</b><span>Desk booking reminder</span><span style="color:#9FB4C5">Reserve your desk via…</span></div>
+    <div id="form" class="a card" style="left:180px;top:520px;width:420px;height:370px;padding:28px;display:flex;flex-direction:column;gap:20px">
+      <div style="font-size:24px;font-weight:700">Office visit request</div>
+      <div id="f0" class="fld"></div><div id="f1" class="fld"></div><div id="f2" class="fld"></div><div id="f3" class="fld"></div>
+    </div>
+    <div id="w0" class="a serif" style="left:700px;top:290px;font-size:170px;line-height:1">Emails.</div>
+    <div id="w1" class="a serif" style="left:700px;top:450px;font-size:170px;line-height:1">Forms.</div>
+    <div id="w2" class="a serif" style="left:700px;top:610px;font-size:170px;line-height:1;font-style:italic">Dates.</div>
+    <div id="q" class="a" style="left:830px;top:410px;width:260px;height:260px;border-radius:50%;background:#0D3A58;color:#fff;display:flex;align-items:center;justify-content:center"><span class="serif" style="font-size:230px;line-height:1;margin-top:20px">?</span></div>
+  </div>
+  <div id="dot" class="a" style="left:953px;top:533px;width:14px;height:14px;border-radius:50%;background:#D97757;box-shadow:0 0 30px 10px rgba(217,119,87,.5);opacity:0"></div>
+
+  <!-- ===== S2 headline ===== -->
+  <div id="h2" class="a serif" style="left:0;right:0;top:56px;text-align:center;font-size:96px;line-height:1">Just ask <span style="font-style:italic;color:#D97757">Claude.</span></div>
+  <div id="h4" class="a serif" style="left:0;right:0;top:60px;text-align:center;font-size:84px;line-height:1">Land Mon <span style="font-style:italic;color:#D97757">→</span> Office Tue–Thu</div>
+
+  <!-- ===== Outlook ===== -->
+  <div id="outlook" class="a">
+    <div class="a" style="left:0;top:0;width:1100px;height:64px;background:#0F6CBD;display:flex;align-items:center;gap:16px;padding:0 20px">
+      <div style="width:42px;height:42px;background:#fff;border-radius:9px;display:flex;align-items:center;justify-content:center"><img src="assets/outlook.svg" style="width:32px;height:32px"></div>
+      <div style="color:#fff;font-size:24px;font-weight:600">Outlook</div>
+      <div style="margin-left:60px;width:520px;height:40px;background:rgba(255,255,255,.95);border-radius:8px;display:flex;align-items:center;gap:10px;padding:0 14px;font-size:19px;color:#201F1E">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0F6CBD" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+        <span id="osearch"></span><span id="ocaret" style="width:2px;height:22px;background:#0F6CBD"></span>
+      </div>
+    </div>
+    <div class="a" style="left:0;top:64px;width:200px;height:736px;background:#F5F5F5;padding:22px 18px;display:flex;flex-direction:column;gap:18px;font-size:17px;color:#201F1E">
+      <div style="font-weight:700;display:flex;justify-content:space-between;background:#DCEBF8;margin:0 -10px;padding:8px 10px;border-radius:6px">Inbox<span style="color:#0F6CBD">12</span></div>
+      <div>Drafts</div><div>Sent Items</div><div>Travel</div><div>Archive</div>
+    </div>
+    <div id="or0" class="a orow" style="top:64px"><div class="s">Priya Shah<i>10:42</i></div><div class="j">Q4 cat model review</div><div class="p">Sharing the updated loss curves before Thursday…</div></div>
+    <div id="or1" class="a orow" style="top:160px"><div class="s">IT Service Desk<i>09:15</i></div><div class="j">Your laptop refresh is ready</div><div class="p">Collect it from the 3rd floor help point…</div></div>
+    <div id="or2" class="a orow" style="top:256px"><div class="s">Travel Desk<i>Yesterday</i></div><div class="j">Flight confirmation — Mumbai (BOM)</div><div class="p">Your booking is confirmed. Arrives Mon 14 Dec…</div></div>
+    <div id="or3" class="a orow" style="top:352px"><div class="s">James Carter<i>Yesterday</i></div><div class="j">Re: Bermuda renewals</div><div class="p">Thanks — let's lock the terms on Friday…</div></div>
+    <div id="or4" class="a orow" style="top:448px"><div class="s">HR Team<i>Tue</i></div><div class="j">Open enrolment closes Friday</div><div class="p">Review your benefit choices before…</div></div>
+    <div id="or5" class="a orow" style="top:544px"><div class="s">Mumbai Office<i>Mon</i></div><div class="j">Welcome pack for visitors</div><div class="p">Bring your badge to reception on arrival…</div></div>
+    <div id="or6" class="a orow" style="top:640px"><div class="s">Ana Ruiz<i>Mon</i></div><div class="j">Lunch &amp; learn: AI in underwriting</div><div class="p">Join us in the Atlantic room at 12:30…</div></div>
+    <div id="oscan" class="a" style="left:200px;top:64px;width:420px;height:3px;background:#D97757;box-shadow:0 0 18px 4px rgba(217,119,87,.45)"></div>
+    <div id="osel" class="a" style="left:200px;top:256px;width:6px;height:96px;background:#0F6CBD"></div>
+    <div id="oread" class="a" style="left:620px;top:64px;width:480px;height:736px;border-left:1px solid #EDEBE9">
+      <div class="a" style="left:28px;top:28px;width:424px;font-size:26px;font-weight:700;color:#201F1E;line-height:1.2">Flight confirmation — Mumbai (BOM)</div>
+      <div class="a" style="left:28px;top:104px;display:flex;align-items:center;gap:12px"><div style="width:40px;height:40px;border-radius:50%;background:#0F6CBD;color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:16px">TD</div><div><div style="font-size:17px;font-weight:600;color:#201F1E">Travel Desk</div><div style="font-size:14px;color:#605E5C">To: Alex Kumar</div></div></div>
+      <div class="a" style="left:28px;top:170px;width:424px;font-size:17px;line-height:1.5;color:#323130">Hi Alex, your trip to Mumbai is booked. Your itinerary is below.</div>
+      <div class="a" style="left:28px;top:240px;width:424px;height:330px;border:1px solid #E1DFDD;border-radius:12px"></div>
+      <div class="a" style="left:48px;top:262px;font-size:15px;font-weight:700;color:#605E5C;letter-spacing:.06em">OUTBOUND · LHR → BOM</div>
+      <div id="hA" class="a" style="left:40px;top:298px;width:400px;height:64px;border-radius:10px;display:flex;align-items:center;justify-content:space-between;padding:0 16px"><span style="font-size:17px;color:#605E5C">Arrives</span><span style="font-size:22px;font-weight:700;color:#201F1E">Mon 14 Dec · 18:40</span></div>
+      <div class="a" style="left:48px;top:400px;font-size:15px;font-weight:700;color:#605E5C;letter-spacing:.06em">RETURN · BOM → LHR</div>
+      <div id="hB" class="a" style="left:40px;top:436px;width:400px;height:64px;border-radius:10px;display:flex;align-items:center;justify-content:space-between;padding:0 16px"><span style="font-size:17px;color:#605E5C">Departs</span><span style="font-size:22px;font-weight:700;color:#201F1E">Fri 18 Dec · 09:15</span></div>
+      <div id="hAb" class="a hl" style="left:40px;top:298px;width:400px;height:64px"></div>
+      <div id="hBb" class="a hl" style="left:40px;top:436px;width:400px;height:64px"></div>
+    </div>
+  </div>
+
+  <!-- ===== Claude ===== -->
+  <div id="claude" class="a">
+    <div class="a cside">
+      <div style="display:flex;align-items:center;gap:10px"><img src="assets/claude.svg" style="width:30px;height:30px"><span style="font-family:SS;font-weight:600;font-size:26px;color:#141413">Claude</span></div>
+      <div class="cbtn">+ New chat</div>
+      <div class="mono" style="font-size:13px;color:#8A8578;margin-top:10px">RECENTS</div>
+      <div>Q4 renewals summary</div><div>Board pack notes</div><div style="background:#E5E2D8;margin:0 -8px;padding:6px 8px;border-radius:8px">Mumbai office visit</div><div>Cat model questions</div>
+    </div>
+    <div class="a cm">
+      <div id="cgreet" class="a" style="left:0;width:1000px;top:250px;display:flex;flex-direction:column;align-items:center;gap:18px">
+        <img src="assets/claude.svg" style="width:64px;height:64px">
+        <div style="font-family:SS;font-size:44px;color:#141413">How can I help you today?</div>
+      </div>
+      <div id="cbub" class="a" style="right:48px;top:80px;max-width:580px;background:#F0EEE6;border-radius:18px;padding:18px 22px;font-size:22px;line-height:1.4;color:#141413">I'm visiting the Mumbai office next week — plan my visit and book my desk.</div>
+      <div id="cchip1" class="a chip" style="left:48px;top:200px"><div id="spin1" class="spin"></div><img src="assets/outlook.svg" style="width:22px;height:22px"><span id="cchip1t">Searching Outlook…</span></div>
+      <div id="creply" class="a" style="left:48px;top:262px;width:900px;font-family:SS;font-size:25px;line-height:1.45;color:#141413"></div>
+      <div id="cdays" class="a" style="left:48px;top:360px;display:flex;gap:20px">
+        <div id="d0" class="day"><div class="dn">MON 14</div><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16l20-6-3-3-6 2-5-6-2 1 3 7-5 2-2-2-1 1z"/></svg><div>Land 6:40 PM<br><span style="color:#8A8578">No desk</span></div></div>
+        <div id="d1" class="day"><div class="dn">TUE 15</div><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18M5 10v9M19 10v9M8 10V6h8v4"/></svg><div>Desk<br>Mumbai office</div></div>
+        <div id="d2" class="day"><div class="dn">WED 16</div><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18M5 10v9M19 10v9M8 10V6h8v4"/></svg><div>Desk<br>Mumbai office</div></div>
+        <div id="d3" class="day"><div class="dn">THU 17</div><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18M5 10v9M19 10v9M8 10V6h8v4"/></svg><div>Desk<br>Mumbai office</div></div>
+        <div id="d4" class="day"><div class="dn">FRI 18</div><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16L2 10l3-3 6 2 5-6 2 1-3 7 5 2 2-2 1 1z"/></svg><div>Fly 9:15 AM<br><span style="color:#8A8578">Return</span></div></div>
+      </div>
+      <div id="cbar" class="a" style="left:48px;top:528px;width:900px;height:5px;border-radius:3px;background:#E5E2D8;overflow:hidden"><div id="cbarf" style="height:5px;width:0;background:#D97757"></div></div>
+      <div id="cchip2" class="a chip" style="left:48px;top:540px"><div id="spin2" class="spin"></div><span>Creating ServiceNow request…</span></div>
+      <div id="cinput" class="a" style="left:70px;top:600px;width:860px;height:80px;background:#fff;border:1.5px solid #E5E2D8;border-radius:18px;display:flex;align-items:center;padding:0 14px 0 24px;gap:12px;box-shadow:0 6px 20px rgba(0,0,0,.04)">
+        <div style="flex:1;font-size:22px;color:#141413;white-space:nowrap;overflow:hidden"><span id="ctyped"></span><span id="ccaret" style="display:inline-block;width:2px;height:26px;background:#D97757;vertical-align:middle;margin-left:2px"></span><span id="cph" style="color:#8A8578">Reply to Claude…</span></div>
+        <div id="csend" style="width:52px;height:52px;border-radius:12px;background:#D97757;display:flex;align-items:center;justify-content:center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- chips S3 -->
+  <div id="chA" class="a ochip">Arrives Mon 14 Dec · 6:40 PM</div>
+  <div id="chB" class="a ochip">Departs Fri 18 Dec · 9:15 AM</div>
+
+  <!-- ===== Portal ===== -->
+  <div id="portal" class="a">
+    <div class="a" style="left:0;top:0;width:1260px;height:76px;background:#0D3A58;display:flex;align-items:center;gap:20px;padding:0 30px">
+      <img src="assets/logo-white.png" style="height:34px">
+      <div style="width:1px;height:34px;background:rgba(255,255,255,.35)"></div>
+      <div style="color:#fff;font-size:22px;font-weight:600">Workplace Service Delivery</div>
+      <div class="mono" style="margin-left:auto;color:#BFD0DD;font-size:15px;letter-spacing:.12em">SERVICENOW</div>
+      <div style="width:40px;height:40px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px">AK</div>
+    </div>
+    <div id="pb0" class="a" style="left:48px;top:104px;font-size:16px;color:#4A6A82">Home › Workplace › Office Visit &amp; Desk Booking</div>
+    <div id="pb1" class="a" style="left:48px;top:138px;font-size:38px;font-weight:700">Office Visit &amp; Desk Booking</div>
+    <div id="pb2" class="a" style="left:48px;top:192px;font-size:19px;color:#4A6A82">Register a visit to another RenRe office and reserve a desk.</div>
+    <div id="pf0" class="a" style="left:48px;top:250px;width:562px"><div class="flab">Requested for</div><div class="fbox"><span id="pv0"></span><span id="pk0">✓</span></div></div>
+    <div id="pf1" class="a" style="left:650px;top:250px;width:562px"><div class="flab">Visiting office</div><div class="fbox"><span id="pv1"></span><span id="pk1">✓</span></div></div>
+    <div id="pf2" class="a" style="left:48px;top:370px;width:562px"><div class="flab">Visit start</div><div class="fbox"><span id="pv2"></span><span id="pk2">✓</span></div></div>
+    <div id="pf3" class="a" style="left:650px;top:370px;width:562px"><div class="flab">Visit end</div><div class="fbox"><span id="pv3"></span><span id="pk3">✓</span></div></div>
+    <div id="pf4" class="a" style="left:48px;top:490px;width:562px"><div class="flab">Desk / space</div><div class="fbox"><span id="pv4"></span><span id="pk4">✓</span></div></div>
+    <div id="pf5" class="a" style="left:650px;top:490px;width:562px"><div class="flab">Purpose of visit</div><div class="fbox"><span id="pv5"></span><span id="pk5">✓</span></div></div>
+    <div id="pbtns" class="a" style="right:48px;top:660px;display:flex;gap:16px">
+      <div style="height:58px;padding:0 28px;border:1.5px solid #B6C8D6;border-radius:10px;display:flex;align-items:center;font-size:20px;font-weight:600">Cancel</div>
+      <div id="psub" style="position:relative;height:58px;width:170px;background:#0D3A58;color:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700">Submit<div id="prip" class="a" style="left:50%;top:50%;width:170px;height:58px;margin:-29px 0 0 -85px;border-radius:12px;border:3px solid #0D3A58;opacity:0"></div></div>
+    </div>
+    <div id="pok" class="a" style="inset:0;background:rgba(255,255,255,.86);display:flex;align-items:center;justify-content:center">
+      <div id="pokb" style="background:#0D3A58;color:#fff;border-radius:28px;padding:40px 60px;display:flex;align-items:center;gap:28px;box-shadow:0 0 0 18px rgba(13,58,88,.1)">
+        <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>
+        <div><div style="font-size:40px;font-weight:700">Request submitted</div><div class="mono" style="font-size:24px;color:#BFD0DD;margin-top:6px">REQ0012345 · Mumbai · Tue 15 → Thu 17 Dec</div></div>
+      </div>
+    </div>
+  </div>
+  <div id="cmini" class="a">
+    <div style="height:62px;border-bottom:1px solid #E5E2D8;display:flex;align-items:center;gap:10px;padding:0 22px"><img src="assets/claude.svg" style="width:28px;height:28px"><span style="font-family:SS;font-weight:600;font-size:24px;color:#141413">Claude</span></div>
+    <div class="a chip" id="mchip" style="left:22px;top:84px"><div id="spin3" class="spin"></div><span id="mchipt">Filling in your request…</span></div>
+    <div id="mprog" class="a" style="left:22px;top:150px;width:416px;font-size:19px;color:#3D3929;line-height:1.5">Fields completed: <b id="mcount">0</b> of 6</div>
+    <div id="mask" class="a" style="left:22px;top:210px;width:416px;background:#F0EEE6;border-radius:16px;padding:18px 20px;font-family:SS;font-size:22px;line-height:1.4;color:#141413">All set. Shall I submit your office visit request?</div>
+    <div id="mbtns" class="a" style="left:22px;top:340px;display:flex;gap:12px"><div id="mok" style="width:150px;height:52px;background:#D97757;color:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:19px">Submit</div><div style="width:110px;height:52px;border:1.5px solid #E5E2D8;background:#fff;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:19px;color:#3D3929">Edit</div></div>
+    <div id="mdone" class="a" style="left:22px;top:340px;font-size:21px;font-weight:700;color:#141413;display:flex;align-items:center;gap:10px"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#D97757" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>Submitted · REQ0012345</div>
+  </div>
+  <div id="fchip" class="a ochip" style="font-size:18px;padding:10px 18px">value</div>
+
+  <!-- ===== S6 ===== -->
+  <div id="s6" class="a" style="inset:0">
+    <div id="h6" class="a serif" style="left:0;right:0;top:110px;text-align:center;font-size:110px;line-height:1"><span id="h6a">One message.</span> <span id="h6b" style="font-style:italic">Visit booked.</span></div>
+    <div id="line6" class="a" style="left:180px;top:529px;width:1560px;height:4px;background:#0D3A58;transform-origin:0 50%;box-shadow:0 0 18px 3px rgba(13,58,88,.25)"></div>
+    <div id="pulse6" class="a" style="left:0;top:521px;width:20px;height:20px;border-radius:50%;background:#D97757;box-shadow:0 0 22px 8px rgba(217,119,87,.5)"></div>
+    <div id="m0" class="a mini" style="left:180px;top:380px">
+      <div style="height:58px;background:#0F6CBD;display:flex;align-items:center;gap:12px;padding:0 18px"><div style="width:36px;height:36px;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center"><img src="assets/outlook.svg" style="width:26px;height:26px"></div><span style="color:#fff;font-size:21px;font-weight:600">Outlook</span></div>
+      <div style="padding:22px;display:flex;flex-direction:column;gap:10px"><div style="font-size:19px;font-weight:600;color:#201F1E">Travel Desk</div><div style="font-size:18px;color:#0F6CBD;font-weight:600">Flight confirmation — Mumbai</div><div style="font-size:16px;color:#605E5C">Mon 14 Dec 18:40 → Fri 18 Dec 09:15</div></div>
+    </div>
+    <div id="m1" class="a mini" style="left:740px;top:380px;background:#FAF9F5;border:1px solid #E5E2D8">
+      <div style="height:58px;border-bottom:1px solid #E5E2D8;display:flex;align-items:center;gap:10px;padding:0 18px"><img src="assets/claude.svg" style="width:28px;height:28px"><span style="font-family:SS;font-weight:600;font-size:23px;color:#141413">Claude</span></div>
+      <div style="padding:22px;font-family:SS;font-size:22px;line-height:1.45;color:#141413">Done — your desk is booked <b>Tue 15 – Thu 17 Dec</b> at the Mumbai office. Request <b>REQ0012345</b>.</div>
+    </div>
+    <div id="m2" class="a mini" style="left:1300px;top:380px">
+      <div style="height:58px;background:#0D3A58;display:flex;align-items:center;padding:0 18px"><img src="assets/logo-white.png" style="height:24px"></div>
+      <div style="padding:22px;display:flex;flex-direction:column;gap:10px"><div class="mono" style="font-size:22px">REQ0012345</div><div style="font-size:18px;color:#4A6A82">Mumbai Office · Tue 15 → Thu 17 Dec</div><div style="align-self:flex-start;background:#0D3A58;color:#fff;border-radius:999px;padding:8px 16px;font-size:17px;font-weight:600">✓ Submitted</div></div>
+    </div>
+    <div id="badge6" class="a" style="left:50%;top:760px;transform:translateX(-50%);background:#0D3A58;color:#fff;border-radius:999px;padding:18px 36px;font-size:28px;font-weight:700;white-space:nowrap;box-shadow:0 0 0 12px rgba(13,58,88,.1)">✓ One message → visit booked in ServiceNow</div>
+  </div>
+
+  <!-- ===== S7 ===== -->
+  <div id="s7" class="a" style="inset:0">
+    <div id="tr0" class="a" style="left:0;top:420px;width:700px;height:3px;background:linear-gradient(90deg,rgba(255,255,255,0),#fff)"></div>
+    <div id="tr1" class="a" style="right:0;top:600px;width:700px;height:3px;background:linear-gradient(270deg,rgba(255,255,255,0),#fff)"></div>
+    <div id="tr2" class="a" style="left:0;top:520px;width:500px;height:2px;background:linear-gradient(90deg,rgba(255,255,255,0),rgba(217,119,87,.9))"></div>
+    <div id="logo7w" class="a" style="left:410px;top:360px;width:1100px;height:200px"><img src="assets/logo-white.png" style="width:1100px;display:block"></div>
+    <div id="pen" class="a" style="left:0;top:450px;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;box-shadow:0 0 30px 12px rgba(255,255,255,.6)"></div>
+    <div id="tag7" class="a serif" style="left:0;right:0;top:640px;text-align:center;font-size:62px;color:#fff;line-height:1"></div>
+    <div id="sub7" class="a mono" style="left:0;right:0;top:740px;text-align:center;font-size:20px;letter-spacing:.24em;color:#9FB8CA">WORKPLACE SERVICE DELIVERY</div>
+  </div>
+
+  <!-- cursors -->
+  <div id="uring" class="a ring"></div>
+  <svg id="ucur" class="a cur" viewBox="0 0 26 30"><path d="M2 2l20 12-9 2-4 10z" fill="#0D3A58" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg>
+  <div id="cring" class="a ring" style="border-color:#D97757"></div>
+  <div id="ccur" class="a" style="left:0;top:0"><svg width="40" height="44" viewBox="0 0 26 30"><path d="M2 2l20 12-9 2-4 10z" fill="#D97757" stroke="#fff" stroke-width="2" stroke-linejoin="round"/></svg><div style="position:absolute;left:30px;top:34px;background:#D97757;color:#fff;font-size:16px;font-weight:700;padding:4px 10px;border-radius:8px">Claude</div></div>
+
+  <div id="cap" class="a"></div>
+  <div id="fade" class="a" style="inset:0;background:#0D3A58;opacity:0"></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const P=(t,a,b)=>cl((t-a)/(b-a));
+const o3=x=>1-Math.pow(1-x,3), io=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const back=x=>{const c=1.6;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const expo=x=>x>=1?1:1-Math.pow(2,-10*x);
+const L=(a,b,x)=>a+(b-a)*x;
+function win(t,a,b,fi=.3,fo=.3){if(t<a||t>b)return 0;return Math.min(fi?P(t,a,a+fi):1,fo?1-P(t,b-fo,b):1)}
+function S(id,o){const s=$(id).style;for(const k in o)s[k]=o[k]}
+function vis(id,op){S(id,{opacity:op,visibility:op<=0.001?'hidden':'visible'})}
+
+// cursor paths: [t,x,y]; clicks: times
+function path(pts,t){
+  if(t<=pts[0][0])return[pts[0][1],pts[0][2]];
+  for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1];
+    if(t<=b[0]){const u=io(P(t,a[0],b[0]));const dx=b[1]-a[1],dy=b[2]-a[2];const arc=Math.sin(Math.PI*u)*Math.min(60,Math.hypot(dx,dy)*.12);
+      const len=Math.hypot(dx,dy)||1;return[L(a[1],b[1],u)-dy/len*arc,L(a[2],b[2],u)+dx/len*arc]}}
+  const z=pts[pts.length-1];return[z[1],z[2]];
+}
+function clickAmt(clicks,t){let m=0;for(const c of clicks){const d=t-c;if(d>=0&&d<.5)m=Math.max(m,1-d/.5)}return m}
+function lastClick(clicks,t){let r=-1;for(const c of clicks)if(t>=c&&t-c<.5)r=c;return r}
+
+const U_PTS=[[4.35,620,1140],[4.8,400,628],[5.15,450,698],[5.5,360,768],[5.85,520,838],[6.3,560,880],
+  [7.45,1500,1160],[7.85,980,846],[8.4,1010,880],[9.35,1060,900],[9.75,1450,832],[10.3,1520,900],
+  [25.6,420,1150],[26.45,154,705],[27.2,240,800]];
+const U_CLK=[4.85,5.22,5.58,5.93,7.88,9.85,26.55];
+const U_VIS=[[4.35,6.45],[7.45,10.35],[25.6,27.3]];
+// portal fields
+const FV=['Alex Kumar','Mumbai Office','Tue 15 Dec 2026','Thu 17 Dec 2026','Hot desk · Floor 4','Client meetings'];
+const FT=[23.0,23.55,24.1,24.65,25.2,25.75];
+const FBOX=[[648,392],[1250,392],[648,512],[1250,512],[648,632],[1250,632]];
+const C_PTS=[[22.55,560,560]];
+FT.forEach((f,i)=>{C_PTS.push([f-0.08,FBOX[i][0]+70,FBOX[i][1]+40]);C_PTS.push([f+0.3,FBOX[i][0]+90,FBOX[i][1]+46])});
+C_PTS.push([26.6,1500,700],[27.05,1727,799],[27.9,1760,830]);
+const C_CLK=[...FT.map(f=>f-0.02),27.12];
+const T2="I'm visiting the Mumbai office next week — plan my visit and book my desk.";
+const RSEG=[["You land in Mumbai on ",0],["Monday 14 Dec at 6:40 PM",1],[" and fly back ",0],["Friday at 9:15 AM",1],[". Here's your plan for the Mumbai office:",0]];
+const CAPS=[[0.5,2.55,"Visiting another office next week?"],[2.95,5.35,"Why dig through emails and fill in forms,"],[5.6,6.65,"just to plan it?"],[7.2,8.95,"Now, just ask Claude."],[10.6,12.0,"Claude checks your Outlook,"],[12.25,14.2,"and finds your flight to Mumbai."],[15.9,17.45,"You land Monday evening,"],[17.67,19.3,"so it plans your office days,"],[19.45,20.95,"Tuesday to Thursday."],[22.0,24.6,"Then it fills in your Workplace Service Delivery"],[24.7,26.25,"request in ServiceNow,"],[26.53,27.6,"and submits it."],[29.8,32.25,"One message. Your visit, booked."],[33.5,34.65,"RenaissanceRe."],[34.8,37.85,"Workplace, powered by Claude and ServiceNow."]];
+const TAG="Workplace, powered by Claude + ServiceNow".split(' ');
+$('tag7').innerHTML=TAG.map((w,i)=>`<span id="tg${i}" style="display:inline-block;margin:0 .13em;${w.includes('Claude')||w.includes('ServiceNow')||w==='+'?'font-style:italic':''}">${w}</span>`).join('');
+
+function seek(t){
+  // background
+  S('grid',{transform:`translate(${-(t*6)%64}px,${-(t*4)%64}px)`});
+  const nv=P(t,33.0,33.7); S('navybg',{opacity:nv});
+  S('fade',{opacity:P(t,38.0,38.5)});
+
+  // ===== S1 =====
+  const s1on=t<7.2; vis('s1',s1on?1:0);
+  if(s1on){
+    const col=P(t,6.55,7.05), ce=io(col);
+    const dim=1-0.75*P(t,5.95,6.25);
+    // pin
+    const pp=P(t,0.35,0.85); S('pinsvg',{transform:`translateY(${(1-back(pp))*-140}px)`,opacity:pp>0?1:0});
+    S('pintxt',{opacity:P(t,0.7,1.05),transform:`translateX(${(1-o3(P(t,0.7,1.1)))*-40}px)`});
+    S('pin',{opacity:dim*(1-ce)});
+    // calendar
+    const cin=back(P(t,1.0,1.45)), cout=P(t,2.55,2.9);
+    S('cal',{opacity:P(t,1.0,1.2)*(1-cout),transform:`scale(${L(.85,1,cin)*(1-.15*o3(cout))}) translateY(${-60*o3(cout)}px)`});
+    document.querySelectorAll('.calc').forEach((c,i)=>{const k=P(t,1.25+i*.09,1.45+i*.09);c.style.opacity=k;c.style.transform=`translateY(${(1-o3(k))*20}px)`;
+      const hot=(i>=1&&i<=3)&&t>1.9+i*.08; c.style.background=hot?'#0D3A58':'#fff'; c.style.color=hot?'#fff':'#0D3A58'});
+    // envelopes
+    const rots=[-7,5,-3,8,-5];
+    for(let i=0;i<5;i++){const a=2.85+i*.16,k=P(t,a,a+.45);const f=Math.sin(t*1.6+i)*6;
+      S('e'+i,{opacity:P(t,a,a+.12)*dim*(1-ce),transform:`translate(${ce*(960-1450)*.9}px,${(1-back(k))*-420+f+ce*(540-400)*.9}px) rotate(${rots[i]*(0.4+0.6*k)+Math.sin(t*1.2+i)*1.2}deg) scale(${1-ce*.7})`})}
+    // form
+    const fk=P(t,4.2,4.7);
+    S('form',{opacity:P(t,4.2,4.35)*dim*(1-ce),transform:`translate(${ce*500}px,${(1-o3(fk))*380-ce*100}px) scale(${1-ce*.7})`});
+    [4.85,5.22,5.58,5.93].forEach((c,i)=>{const on=t>=c&&t<c+.45;S('f'+i,{borderColor:on?'#0D3A58':'#9FB4C5',borderStyle:on?'solid':'dashed',background:on?'#EEF3F7':'transparent'})});
+    // words
+    [[3.65,'w0'],[4.75,'w1'],[5.55,'w2']].forEach(([a,id])=>{const k=P(t,a,a+.4);S(id,{opacity:k*dim*(1-ce),filter:`blur(${(1-k)*14}px)`,transform:`translateY(${(1-o3(k))*50}px) scale(${1-ce*.5})`})});
+    // question
+    const qk=P(t,5.95,6.4);
+    S('q',{opacity:P(t,5.95,6.1),transform:`scale(${back(qk)*(1-ce*.95)}) rotate(${(1-o3(qk))*-25}deg)`});
+  }
+  // dot
+  const dk=win(t,6.9,7.45,.12,.15); S('dot',{opacity:dk,transform:`scale(${1+3*P(t,7.0,7.4)})`});
+
+  // ===== Headlines =====
+  const h2=win(t,7.25,10.2,.45,.35); S('h2',{opacity:h2,transform:`translateY(${(1-o3(P(t,7.25,7.8)))*30}px)`,letterSpacing:`${(1-o3(P(t,7.25,8.2)))*0.06}em`});
+  const h4=win(t,17.5,21.2,.45,.35); S('h4',{opacity:h4,transform:`translateY(${(1-o3(P(t,17.5,18.0)))*30}px)`});
+
+  // ===== Claude window =====
+  let cop=0, ctr='none';
+  if(t>=7.05&&t<22.0){
+    const open=expo(P(t,7.05,7.75));
+    let sc=L(.04,1,open), dx=0, dy=0;
+    // S3 shrink to left
+    const sh=io(P(t,10.55,11.2)), gr=io(P(t,15.4,16.05));
+    const m=sh*(1-gr);
+    sc*=L(1,.5,m); dx=L(0,-270,m); dy=L(0,60,m);
+    // S5 shrink into cmini
+    const s5=io(P(t,21.25,21.85));
+    sc*=L(1,.37,s5); dx=L(dx,-280,s5); dy=L(dy,110,s5);
+    const cx=620*(1-open);const cy=350*(1-open);
+    ctr=`translate(${dx+cx*(1-0)}px,${dy+cy}px) scale(${sc})`;
+    cop=P(t,7.05,7.3)*(1-P(t,21.6,21.9));
+    S('claude',{transform:ctr,borderRadius:`${L(400,22,open)}px`});
+  }
+  vis('claude',cop);
+  if(cop>0){
+    // typing
+    const n=Math.round(T2.length*P(t,7.95,9.6));
+    const sent=t>=9.9;
+    $('ctyped').textContent=sent?'':T2.slice(0,n);
+    $('cph').style.display=(sent||n===0)&&t<7.9||sent?'inline':'none';
+    $('ccaret').style.opacity=(Math.floor(t*2.2)%2===0||(n>0&&n<T2.length))&&!sent?1:0;
+    const sp=clickAmt([9.85],t); S('csend',{transform:`scale(${1-.15*sp})`});
+    S('cgreet',{opacity:1-P(t,9.85,10.15),transform:`translateY(${-30*P(t,9.85,10.15)}px)`});
+    const bk=P(t,9.9,10.3); S('cbub',{opacity:bk,transform:`translateY(${(1-o3(bk))*420}px) scale(${L(.8,1,o3(bk))})`,transformOrigin:'100% 100%'});
+    // chip 1
+    const c1=P(t,10.35,10.6); S('cchip1',{opacity:c1,transform:`translateY(${(1-o3(c1))*20}px)`});
+    const found=t>=15.45; $('cchip1t').textContent=found?'Found your flight in Outlook':'Searching Outlook…';
+    S('spin1',{transform:`rotate(${t*400}deg)`,borderColor:found?'#D97757':'#F2D3C6',borderTopColor:'#D97757'});
+    // reply streaming
+    const total=RSEG.reduce((s,x)=>s+x[0].length,0);let rn=Math.round(total*P(t,16.0,17.35)),h='';
+    for(const [txt,b] of RSEG){if(rn<=0)break;const part=txt.slice(0,rn);rn-=txt.length;h+=b?`<b style="font-weight:600;color:#C2603F">${part}</b>`:part}
+    $('creply').innerHTML=h;
+    // days
+    for(let i=0;i<5;i++){const a=17.55+i*.12,k=P(t,a,a+.35);const fill=[0,19.45,19.85,20.25,0][i];const fk=fill?P(t,fill,fill+.25):0;
+      S('d'+i,{opacity:k,transform:`translateY(${(1-back(k))*40}px) scale(${1+.08*Math.sin(Math.PI*fk)})`,background:fk>.5?'#D97757':'#fff',color:fk>.5?'#fff':'#3D3929',borderColor:fk>.5?'#D97757':'#E5E2D8'})}
+    S('cbar',{opacity:P(t,18.1,18.4)});
+    S('cbarf',{width:`${20+60*(P(t,19.45,20.5))}%`,marginLeft:'20%'});
+    $('cbarf').style.width=`${60*P(t,19.45,20.5)}%`;
+    const c2=P(t,20.8,21.05); S('cchip2',{opacity:c2,transform:`translateY(${(1-o3(c2))*16}px)`}); S('spin2',{transform:`rotate(${t*400}deg)`});
+  }
+
+  // ===== Outlook =====
+  const oin=P(t,10.8,11.55), oout=P(t,15.3,15.9);
+  const oop=P(t,10.8,11.1)*(1-oout);
+  vis('outlook',oop);
+  if(oop>0){
+    S('outlook',{transform:`perspective(1600px) translateX(${(1-o3(oin))*380+o3(oout)*420}px) rotateY(${(1-o3(oin))*-22+o3(oout)*18}deg) scale(${L(.92,1,o3(oin))})`});
+    const q="flight Mumbai";$('osearch').textContent=q.slice(0,Math.round(q.length*P(t,11.5,12.1)));
+    $('ocaret').style.opacity=t>11.45&&t<12.4&&(Math.floor(t*3)%2===0||t<12.1)?1:0;
+    const filt=P(t,12.25,12.5);
+    for(let i=0;i<7;i++){const a=11.15+i*.08,k=P(t,a,a+.3);const keep=(i===2||i===5);
+      S('or'+i,{opacity:k*(keep?1:1-.62*filt),transform:`translateX(${(1-o3(k))*60}px)`,background:(i===2&&t>12.9)?'#DCEBF8':'#fff'})}
+    const sc=P(t,12.3,12.9); S('oscan',{opacity:win(t,12.3,13.05,.08,.15),transform:`translateY(${L(0,248,io(sc))}px)`});
+    S('osel',{opacity:P(t,12.9,13.0)});
+    const rd=P(t,13.05,13.45); S('oread',{opacity:rd,transform:`translateX(${(1-o3(rd))*40}px)`});
+    [['hAb',13.6],['hBb',13.95]].forEach(([id,a])=>{const k=P(t,a,a+.3);S(id,{opacity:k,transform:`scaleX(${o3(k)})`,transformOrigin:'0 50%'})});
+  }
+  // flying chips S3
+  [['chA',14.3,1430,402,0],['chB',14.42,1430,540,.12]].forEach(([id,a,x0,y0,off])=>{
+    const lift=P(t,a,a+.3), fly=io(P(t,14.9+off,15.5+off));
+    const op=P(t,a,a+.15)*(1-P(t,15.35+off,15.55+off));
+    const tx=360, ty=470+off*200;
+    const mx=(x0+tx)/2, my=Math.min(y0,ty)-260;
+    const x=(1-fly)*(1-fly)*x0+2*(1-fly)*fly*mx+fly*fly*tx;
+    const y=(1-fly)*(1-fly)*(y0-30*o3(lift))+2*(1-fly)*fly*my+fly*fly*ty;
+    vis(id,op); S(id,{transform:`translate(${x}px,${y}px) scale(${L(1,.55,fly)*L(.7,1,back(lift))})`,transformOrigin:'0 0'});
+  });
+
+  // ===== Portal =====
+  const pin=P(t,21.7,22.55), pout=P(t,28.55,29.1);
+  const pop=P(t,21.7,21.95)*(1-pout);
+  vis('portal',pop);
+  if(pop>0){
+    S('portal',{transform:`perspective(1800px) translateX(${(1-o3(pin))*420}px) rotateY(${(1-o3(pin))*28}deg) scale(${L(.9,1,o3(pin))*L(1,.7,io(pout))})`,transformOrigin:'50% 50%'});
+    ['pb0','pb1','pb2'].forEach((id,i)=>{const k=P(t,22.3+i*.08,22.6+i*.08);S(id,{opacity:k,transform:`translateY(${(1-o3(k))*16}px)`})});
+    for(let i=0;i<6;i++){const k=P(t,22.5+i*.06,22.8+i*.06);S('pf'+i,{opacity:k,transform:`translateY(${(1-o3(k))*18}px)`});
+      const f=FT[i];const n=Math.round(FV[i].length*P(t,f,f+.25));$('pv'+i).textContent=FV[i].slice(0,n);
+      const fb=$('pf'+i).children[1];const act=t>=f-.1&&t<f+.45;fb.style.borderColor=act?'#D97757':(t>=f+.45?'#0D3A58':'#B6C8D6');fb.style.boxShadow=act?'0 0 0 4px rgba(217,119,87,.18)':'none';
+      const kk=P(t,f+.28,f+.45);S('pk'+i,{opacity:kk,transform:`scale(${back(kk)})`,display:'inline-block',color:'#0D3A58'})}
+    S('pbtns',{opacity:P(t,22.9,23.2)});
+    const pc=clickAmt([27.12],t);S('psub',{transform:`scale(${1-.08*pc})`});
+    const rp=P(t,27.12,27.8);S('prip',{opacity:(1-rp)*(rp>0?1:0),transform:`scale(${1+rp*.6})`});
+    const ok=P(t,27.5,27.85);vis('pok',ok);S('pokb',{transform:`scale(${L(.6,1,back(ok))})`});
+  }
+  // cmini
+  const mop=P(t,21.65,22.0)*(1-P(t,28.55,29.0));
+  vis('cmini',mop);
+  if(mop>0){
+    S('cmini',{transform:`scale(${L(.95,1,o3(P(t,21.65,22.0)))*L(1,.7,io(P(t,28.55,29.0)))})`});
+    const cnt=FT.filter(f=>t>=f+.3).length;$('mcount').textContent=cnt;
+    const done=t>=27.55;$('mchipt').textContent=cnt<6?'Filling in your request…':(done?'Request created':'Ready to submit');
+    S('spin3',{transform:`rotate(${t*400}deg)`});
+    const ak=P(t,26.0,26.3);S('mask',{opacity:ak,transform:`translateY(${(1-o3(ak))*20}px)`});
+    S('mbtns',{opacity:ak*(1-P(t,27.4,27.55))});
+    S('mok',{transform:`scale(${1-.1*clickAmt([26.55],t)})`});
+    S('mdone',{opacity:P(t,27.55,27.8)});
+  }
+  // flying field chip
+  let fop=0;
+  for(let i=0;i<6;i++){const f=FT[i];const k=P(t,f-.42,f-.02);if(t>=f-.42&&t<f+.02){
+    const x0=250,y0=470,x1=FBOX[i][0]+30,y1=FBOX[i][1]+8;const e=io(k);const mx=(x0+x1)/2,my=Math.min(y0,y1)-160;
+    const x=(1-e)*(1-e)*x0+2*(1-e)*e*mx+e*e*x1,y=(1-e)*(1-e)*y0+2*(1-e)*e*my+e*e*y1;
+    $('fchip').textContent=FV[i];S('fchip',{transform:`translate(${x}px,${y}px) scale(${L(.7,1,e)})`});fop=Math.min(P(t,f-.42,f-.34),1-P(t,f-.08,f-.0))}}
+  vis('fchip',fop);
+
+  // ===== S6 =====
+  const s6=P(t,28.75,29.2)*(1-P(t,33.0,33.5));
+  vis('s6',s6>0?1:0);
+  if(s6>0){
+    for(let i=0;i<3;i++){const a=28.8+i*.15,k=P(t,a,a+.45);const fold=io(P(t,33.0+i*.05,33.45+i*.05));
+      S('m'+i,{opacity:P(t,a,a+.2)*(1-fold),transform:`translateY(${(1-back(k))*80}px) scaleY(${1-fold*.98}) scale(${L(.85,1,o3(k))})`})}
+    const lk=P(t,29.3,30.1);S('line6',{transform:`scaleX(${io(lk)})`,opacity:1-P(t,33.0,33.4)});
+    const pu=((t-30.1)/1.6)%1;S('pulse6',{opacity:t>30.1&&t<33.0?Math.sin(Math.PI*pu):0,transform:`translateX(${180+1540*pu}px)`});
+    const a6=P(t,29.8,30.25),b6=P(t,30.75,31.2);
+    S('h6a',{opacity:a6,display:'inline-block',transform:`translateY(${(1-o3(a6))*30}px)`});
+    S('h6b',{opacity:b6,display:'inline-block',transform:`translateY(${(1-o3(b6))*30}px)`});
+    S('h6',{opacity:1-P(t,32.9,33.3)});
+    const bg=P(t,31.4,31.8);S('badge6',{opacity:bg*(1-P(t,32.9,33.2)),transform:`translateX(-50%) scale(${L(.7,1,back(bg))})`});
+  }
+
+  // ===== S7 =====
+  const s7=t>=33.0; vis('s7',s7?1:0);
+  if(s7){
+    [['tr0',33.1,1],['tr1',33.2,-1],['tr2',33.3,1]].forEach(([id,a,dir])=>{const k=P(t,a,a+.7);S(id,{opacity:win(t,a,a+.9,.15,.3),transform:`translateX(${dir*L(-700,900,io(k))}px)`})});
+    const lw=P(t,33.6,34.85), le=io(lw);
+    S('logo7w',{clipPath:`inset(-20px ${100-le*100}% -20px 0)`,opacity:1});
+    S('pen',{opacity:win(t,33.6,34.95,.1,.2),transform:`translate(${410+1100*le}px,${L(0,0,1)}px)`,top:`${460+Math.sin(le*Math.PI*6)*40}px`});
+    TAG.forEach((w,i)=>{const a=34.8+i*.13,k=P(t,a,a+.4);S('tg'+i,{opacity:k,transform:`translateY(${(1-o3(k))*24}px)`})});
+    S('sub7',{opacity:P(t,36.0,36.5)});
+  }
+
+  // ===== cursors =====
+  let uo=0;for(const [a,b] of U_VIS)uo=Math.max(uo,win(t,a,b,.2,.2));
+  const [ux,uy]=path(U_PTS,t);const uc=clickAmt(U_CLK,t);
+  vis('ucur',uo);S('ucur',{transform:`translate(${ux}px,${uy}px) scale(${1-.18*uc})`});
+  const lc=lastClick(U_CLK,t);const ur=lc<0?1:P(t,lc,lc+.45);
+  S('uring',{opacity:lc<0?0:(1-ur)*.8*uo,transform:`translate(${ux}px,${uy}px) scale(${.3+ur*1.2})`});
+  const co=win(t,22.55,27.9,.25,.3);const [cx2,cy2]=path(C_PTS,t);const cc=clickAmt(C_CLK,t);
+  vis('ccur',co);S('ccur',{transform:`translate(${cx2}px,${cy2}px) scale(${1-.18*cc})`});
+  const lc2=lastClick(C_CLK,t);const cr=lc2<0?1:P(t,lc2,lc2+.45);
+  S('cring',{opacity:lc2<0?0:(1-cr)*.8*co,transform:`translate(${cx2}px,${cy2}px) scale(${.3+cr*1.2})`});
+
+  // ===== captions =====
+  let cap=null;for(const c of CAPS)if(t>=c[0]-.05&&t<=c[1]+.15)cap=c;
+  if(cap){$('cap').textContent=cap[2];const k=win(t,cap[0]-.05,cap[1]+.15,.15,.15);
+    S('cap',{opacity:k,background:t>33?'rgba(255,255,255,.95)':'rgba(13,58,88,.92)',color:t>33?'#0D3A58':'#fff'})}else S('cap',{opacity:0});
+}
+window.seek=seek;
+seek(0);
+</script>
+</body>
+</html>
